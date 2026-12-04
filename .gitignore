@@ -17,3 +17,5 @@ venv/
 
 # Herramientas descargadas por scripts/instalar-herramientas.sh
 .herramientas/
+secrets/
+/secrets/
