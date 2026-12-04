@@ -11,9 +11,9 @@ nombre="${1:-}"
 s="$(semana_activa)"; s="${s:-0}"
 mkdir -p reportes
 find reportes -maxdepth 1 -type f ! -name .gitkeep -delete
-export USAR_ENDURECIDO=0 COMPOSE_EXTRA=""
+export USAR_ENDURECIDO=0 COMPOSE_EXTRA="" COMPOSE_PROFILE=""
 if (( s >= 2 )); then USAR_ENDURECIDO=1; fi
-if (( s >= 4 )); then COMPOSE_EXTRA="compose.secretos.yml"; fi
+if (( s >= 4 )); then COMPOSE_EXTRA="compose.vault.yml"; COMPOSE_PROFILE="secretos"; fi
 info "Foto «${nombre}» (semana ${s}). Esto tarda unos 10 minutos: puedes seguir leyendo la guía."
 bash scripts/escanear-local.sh todo
 rm -rf "reportes/${nombre}"; mkdir -p "reportes/${nombre}"
