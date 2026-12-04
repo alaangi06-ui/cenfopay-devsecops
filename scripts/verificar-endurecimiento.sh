@@ -53,7 +53,7 @@ else
 fi
 
 HERRAMIENTAS="$(docker run --rm --entrypoint sh "$IMAGEN" -c \
-  'for h in curl wget vim nc ping apt-get gcc; do command -v $h >/dev/null 2>&1 && printf "%s " $h; done' 2>/dev/null || echo "__sin_shell__")"
+  'for h in curl wget vim nc ping apt-get gcc; do command -v "$h" >/dev/null 2>&1 && printf "%s " "$h"; done; exit 0' 2>/dev/null || echo "__sin_shell__")"
 if [[ "$HERRAMIENTAS" == "__sin_shell__" ]]; then
   registrar END-05 "Sin herramientas innecesarias en runtime" PASA MEDIA "imagen sin shell (distroless)"
 elif [[ -z "${HERRAMIENTAS// /}" ]]; then

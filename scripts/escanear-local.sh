@@ -54,13 +54,21 @@ dast() {
   local archivos=(-f docker-compose.yml)
   [[ -f compose.endurecido.yml && "${USAR_ENDURECIDO:-1}" == "1" ]] && archivos+=(-f compose.endurecido.yml)
   [[ -n "${COMPOSE_EXTRA:-}" ]] && for f in $COMPOSE_EXTRA; do archivos+=(-f "$f"); done
-  info "DAST · levantando CenfoPay con: ${archivos[*]}"
-  docker compose "${archivos[@]}" up -d --build db app
+  local compose=(docker compose)
+  if [[ "${COMPOSE_PROFILE:-}" == "secretos" ]]; then
+    compose+=(--profile secretos)
+  fi
+  info "DAST · levantando CenfoPay con: ${archivos[*]} (perfil: ${COMPOSE_PROFILE:-normal})"
+  local servicios=(db app)
+  if [[ "${COMPOSE_PROFILE:-}" == "secretos" ]]; then
+    servicios=(db vault app)
+  fi
+  "${compose[@]}" "${archivos[@]}" up -d --build "${servicios[@]}"
   for _ in $(seq 1 45); do curl -fsS http://127.0.0.1:8000/salud >/dev/null 2>&1 && break; sleep 2; done
   chmod 777 reportes
   info "DAST · OWASP ZAP baseline (1-3 minutos)"
-  docker compose "${archivos[@]}" --profile dast run --rm zap || true
-  docker compose "${archivos[@]}" logs app > reportes/app.log 2>&1 || true
+  "${compose[@]}" --profile dast "${archivos[@]}" run --rm zap || true
+  "${compose[@]}" "${archivos[@]}" logs app > reportes/app.log 2>&1 || true
   ok "Reporte HTML: reportes/zap-baseline.html"
 }
 

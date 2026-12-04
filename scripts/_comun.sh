@@ -54,6 +54,9 @@ psql_como() {  # psql_como <usuario> <password> <sql>
   if [[ -n "${PSQL_CMD:-}" ]]; then
     PGPASSWORD="$2" $PSQL_CMD -h "${PGHOST:-127.0.0.1}" -U "$1" -d cenfopay -tAc "$3"
   else
-    docker compose exec -T -e PGPASSWORD="$2" db psql -h 127.0.0.1 -U "$1" -d cenfopay -tAc "$3"
+    local db_ip
+    db_ip="$(docker compose exec -T db hostname -i | awk '{print $1}')"
+    [[ -n "$db_ip" ]] || { echo "ERROR: no se pudo obtener la IP de PostgreSQL" >&2; return 1; }
+    docker compose exec -T -e PGPASSWORD="$2" db psql -h "$db_ip" -U "$1" -d cenfopay -tAc "$3"
   fi
 }
