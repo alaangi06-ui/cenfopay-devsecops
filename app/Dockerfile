@@ -33,8 +33,22 @@ RUN apt-get update \
  && useradd --system --uid 10001 --gid cenfopay --no-create-home \
             --home-dir /nonexistent --shell /usr/sbin/nologin cenfopay
 
+# Actualizar paquetes globales heredados de la imagen base.
+RUN /usr/local/bin/python -m pip install --no-cache-dir --upgrade \
+    "msgpack>=1.2.3" \
+    "setuptools>=84.1.0" \
+    "urllib3>=2.8.0"
+
 WORKDIR /app
 COPY --from=construccion /opt/venv /opt/venv
+# Eliminar pip del entorno de ejecución.
+RUN rm -rf \
+    /usr/local/lib/python3.13/site-packages/pip \
+    /usr/local/lib/python3.13/site-packages/pip-*.dist-info \
+    /opt/venv/lib/python3.13/site-packages/pip \
+    /opt/venv/lib/python3.13/site-packages/pip-*.dist-info \
+    /usr/local/bin/pip* \
+    /opt/venv/bin/pip*
 # El código pertenece a root y es de solo lectura para el usuario de la app.
 COPY --chown=root:root --chmod=0755 cenfopay/ ./cenfopay/
 COPY --chown=root:root --chmod=0644 run.py ./
