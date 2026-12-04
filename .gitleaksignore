@@ -1,0 +1,4 @@
+# Huellas de hallazgos de Gitleaks YA ATENDIDOS (semana 4 · CIB-665).
+# Incidente INC-001 · actualizado el 2026-12-04, DESPUÉS de rotar y revocar.
+# Evidencia: reportes/evidencia-revocacion-20261204-215940.txt
+# Regla del curso: una huella solo entra aquí después de cambiar y cancelar ese secreto.
