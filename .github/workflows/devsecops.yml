@@ -364,6 +364,12 @@ jobs:
             echo "ZAP_IMAGE=ghcr.io/zaproxy/zaproxy:stable"
           } > .env
 
+          # Archivos requeridos por compose.secretos.yml
+          mkdir -p secrets
+          printf '%s' "$DB_PASSWORD" > secrets/db_password.txt
+          printf '%s' "$SECRET_KEY" > secrets/secret_key.txt
+          chmod 600 secrets/db_password.txt secrets/secret_key.txt
+
       # Valor único por corrida, oculto en los registros de Actions. Si aparece en
       # los registros de la aplicación, hay una fuga de contraseñas (CWE-532).
       - name: Generar contraseña canario
@@ -437,6 +443,7 @@ jobs:
           read -ra archivos <<< "${COMPOSE_ARCHIVOS}"
           docker compose "${archivos[@]}" down -v || true
           rm -f .env
+          rm -rf secrets
 
   # -------------------------------------------------------------------
   secretos:
